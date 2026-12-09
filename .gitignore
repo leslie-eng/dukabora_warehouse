@@ -1,0 +1,20 @@
+# secrets and local state -- never commit
+.env
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl.bak
+*.tfvars
+!example.tfvars
+
+# generated data and tool output
+data/
+.venv/
+__pycache__/
+.pytest_cache/
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+dbt/.user.yml
+.floci-data/
+.DS_Store

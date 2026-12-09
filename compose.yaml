@@ -1,0 +1,34 @@
+# Local AWS emulator (Floci) plus an optional plain PostgreSQL fallback.
+#   docker compose up -d floci          # the lab
+#   docker compose --profile plain up -d postgres   # plan B if the emulated Redshift misbehaves
+services:
+  floci:
+    image: floci/floci:latest          # pin a version once your lab works (see docs/troubleshooting.md)
+    container_name: floci
+    user: root                         # needed to use the Docker socket (as in Floci's own examples)
+    ports:
+      - "4566:4566"                    # every AWS API
+      - "7100-7199:7100-7199"          # Redshift proxy range (host port is chosen per cluster -- stage 3)
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock   # Floci starts the PostgreSQL container for Redshift
+      - floci-data:/app/data
+    environment:
+      FLOCI_STORAGE_MODE: persistent                # survive `docker compose restart`
+      FLOCI_STORAGE_PERSISTENT_PATH: /app/data
+
+  # Plan B: an ordinary PostgreSQL so you can keep learning dbt even if the emulated Redshift is a problem.
+  postgres:
+    image: postgres:16-alpine
+    profiles: ["plain"]
+    ports:
+      - "5439:5432"
+    environment:
+      POSTGRES_USER: lab_admin
+      POSTGRES_PASSWORD: Change-me-lab-only-1
+      POSTGRES_DB: dev
+    volumes:
+      - plain-pg:/var/lib/postgresql/data
+
+volumes:
+  floci-data:
+  plain-pg:

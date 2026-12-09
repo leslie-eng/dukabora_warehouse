@@ -1,0 +1,27 @@
+version: 2
+
+sources:
+  - name: bronze
+    schema: bronze
+    description: >
+      Raw copies of the source extracts exactly as received: every source column is TEXT, plus technical
+      dwh_ columns (batch id, load date, source system, source file) and an identity bronze_row_id.
+      Nothing here is cleaned (module Part 12.3).
+    loaded_at_field: dwh_load_date
+    freshness:
+      warn_after: { count: 36, period: hour }
+    tables:
+      - name: pos_sales
+        description: Till lines from both POS vendors (messy formats on purpose).
+      - name: crm_customers
+        description: Daily FULL export of every loyalty member. Contains personal data -- restricted.
+      - name: erp_products
+        description: Daily full export of the product master.
+      - name: erp_branches
+        description: Branch reference list (published once).
+      - name: inv_stock_levels
+        description: Nightly stock snapshot per branch x SKU.
+      - name: ecom_orders
+        description: Online orders; every status change arrives as a new row (stage 8).
+      - name: ecom_order_lines
+        description: Online order lines (stage 8).

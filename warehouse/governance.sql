@@ -1,0 +1,10 @@
+-- STAGE 9 EXERCISE -- roles and least-privilege grants for the Duka Bora warehouse.   Run with:  make governance
+--
+-- Create three roles (NOLOGIN is fine for the lab -- roles are the unit of access, people are added to them):
+--     dukabora_analyst    reads the star, but NO personal data   (never gold.dim_customers, never Silver/Bronze)
+--     dukabora_finance    reads the sales facts and the shared dimensions, not customers
+--     dukabora_engineer   reads Bronze, Silver and quarantine to debug pipelines
+-- Then GRANT exactly what each role needs -- and nothing more.  Make the script safe to run twice
+-- (hint: a DO block that checks pg_roles before CREATE ROLE).
+--
+-- Check yourself:  make check STAGE=9

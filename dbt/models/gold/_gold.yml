@@ -1,0 +1,64 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: Calendar dimension for 2026 (worked example). date_key = YYYYMMDD; -1 = unknown date.
+    columns:
+      - name: date_key
+        data_tests: [unique, not_null]
+
+  - name: dim_branches
+    description: Branch dimension, Type 1 (worked example). branch_key '-1' = unknown branch.
+    columns:
+      - name: branch_key
+        data_tests: [unique, not_null]
+      - name: branch_code
+        data_tests: [unique, not_null]
+
+  - name: dim_products
+    description: "EXERCISE. Product dimension, one row per sku (Type 1 until stage 6)."
+    columns:
+      - name: product_key
+        data_tests: [unique, not_null]
+      - name: sku
+        data_tests: [unique, not_null]
+
+  - name: dim_customers
+    description: "EXERCISE. Customer dimension, one row per customer_id (Type 1 until stage 6)."
+    columns:
+      - name: customer_key
+        data_tests: [unique, not_null]
+      - name: customer_id
+        data_tests: [unique, not_null]
+
+  - name: dim_sale_types
+    description: "EXERCISE. Junk dimension of POS flags."
+    columns:
+      - name: sale_type_key
+        data_tests: [unique, not_null]
+
+  - name: fact_sales
+    description: "EXERCISE. Transaction-grain sales fact, one row per receipt line."
+    columns:
+      - name: txn_id
+        data_tests: [unique, not_null]
+      - name: sold_date_key
+        data_tests:
+          - not_null
+          - relationships: { arguments: { to: ref('dim_date'), field: date_key } }
+      - name: branch_key
+        data_tests:
+          - not_null
+          - relationships: { arguments: { to: ref('dim_branches'), field: branch_key } }
+      - name: product_key
+        data_tests:
+          - not_null
+          - relationships: { arguments: { to: ref('dim_products'), field: product_key } }
+      - name: customer_key
+        data_tests:
+          - not_null
+          - relationships: { arguments: { to: ref('dim_customers'), field: customer_key } }
+      - name: sale_type_key
+        data_tests:
+          - not_null
+          - relationships: { arguments: { to: ref('dim_sale_types'), field: sale_type_key } }

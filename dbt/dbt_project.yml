@@ -1,0 +1,42 @@
+name: dukabora_dwh
+version: "1.0.0"
+config-version: 2
+profile: dukabora_dwh
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+clean-targets: ["target", "dbt_packages"]
+
+# Layers follow the LuxDevHQ naming conventions (Part 14): schemas are literally
+# bronze / silver / gold (+ quarantine). The generate_schema_name macro keeps them unprefixed.
+models:
+  dukabora_dwh:
+    silver:
+      +schema: silver
+      +materialized: table
+    gold:
+      +schema: gold
+      +materialized: table
+    scd_lab:
+      +schema: scd_lab
+      +materialized: table
+    edw:
+      +schema: edw
+      +materialized: table
+    marts_dependent:
+      +schema: mart_sales
+      +materialized: table
+    marts_independent:
+      +schema: mart_finance
+      +materialized: table
+
+seeds:
+  dukabora_dwh:
+    +schema: ref
+    ref_fixed_date_holidays:
+      +column_types: { month_day: text, holiday_name: text }
+    ref_county_region:
+      +column_types: { county: text, region: text }

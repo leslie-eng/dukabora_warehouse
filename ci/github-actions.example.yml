@@ -1,0 +1,66 @@
+# Example continuous integration for the lab.  Copy to .github/workflows/ci.yml in YOUR repository.
+# It is an example, not a tested pipeline: it has not been run against GitHub from this lab.
+#
+# What it demonstrates:
+#   * a throwaway PostgreSQL service per run (the lab's "plain" warehouse), so CI never touches a real warehouse
+#   * secrets come from the CI secret store, never from the file
+#   * cheap checks first (generator tests, Terraform syntax), then the data build
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci-only-password     # throwaway container; not a real secret
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DWH_HOST: localhost
+      DWH_PORT: "5432"
+      DWH_USER: postgres
+      DWH_PASSWORD: ci-only-password
+      DWH_DBNAME: postgres
+      PII_SALT: ${{ secrets.CI_PII_SALT }}        # create this secret in the repository settings
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Generator tests
+        run: python -m pytest -q
+
+      - name: Terraform format and syntax (no cloud credentials needed)
+        uses: hashicorp/setup-terraform@v3
+      - run: terraform -chdir=infra fmt -check -recursive
+      - run: terraform -chdir=infra init -backend=false && terraform -chdir=infra validate
+
+      - name: Generate data and load Bronze into the throwaway database
+        run: |
+          python -m src.generator.generate --out data/extracts
+          python scripts/run_range.py --from 2026-01-01 --to 2026-01-31 --what load   # a month is enough for CI
+        # NOTE: the loader reads the lake. In CI, either point it at a Floci service container or load from
+        # data/extracts directly (a good exercise: add a --from-disk option to the loader).
+
+      - name: dbt build (unit tests + data tests)
+        env:
+          DBT_PROFILES_DIR: dbt
+          DBT_PROJECT_DIR: dbt
+        run: |
+          dbt deps || true
+          dbt seed
+          dbt build --exclude tag:governance

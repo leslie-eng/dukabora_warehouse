@@ -1,0 +1,37 @@
+version: 2
+
+# The six Bronze rows from module Part 12 (Duka Bora Westlands + Nyali, 2 March 2026), pushed through the
+# Silver rules.  Note what the Bronze rows contain: three date formats, 'KES 340.00', '1,150', four phone
+# formats, three spellings of the payment label, one duplicate, one missing branch, one negative quantity.
+unit_tests:
+  - name: pos_silver_rules_part12_walkthrough
+    model: silver_pos_sales_parsed
+    overrides:
+      env_vars:
+        PII_SALT: "unit-test-salt"
+    given:
+      - input: source('bronze', 'pos_sales')
+        rows:
+          - { bronze_row_id: 1, txn_id: TX-0001, branch: NBI-01, sold_at: "2026-03-02 09:15:22", sku: MF-2KG, qty: "2",  amount: "KES 340.00", phone: "0712 345 678",  payment: MPESA, dwh_load_date: "2026-03-03 01:05:00+03", dwh_batch_id: pos_20260302_01 }
+          - { bronze_row_id: 2, txn_id: TX-0002, branch: nbi-01, sold_at: "02/03/2026 09:20",    sku: RC-5KG, qty: "1", amount: "1,150",      phone: "+254712345678", payment: mpesa, dwh_load_date: "2026-03-03 01:05:00+03", dwh_batch_id: pos_20260302_01 }
+          - { bronze_row_id: 3, txn_id: TX-0002, branch: nbi-01, sold_at: "02/03/2026 09:20",    sku: RC-5KG, qty: "1", amount: "1,150",      phone: "+254712345678", payment: mpesa, dwh_load_date: "2026-03-03 01:05:00+03", dwh_batch_id: pos_20260302_01 }
+          - { bronze_row_id: 4, txn_id: TX-0003, branch: MSA-01, sold_at: "2026-03-02T10:02:00", sku: MK-500, qty: "3",  amount: "180",       phone: null,            payment: CASH,  dwh_load_date: "2026-03-03 01:05:00+03", dwh_batch_id: pos_20260302_01 }
+          - { bronze_row_id: 5, txn_id: TX-0004, branch: "",      sold_at: "2026-03-02 10:30",    sku: MF-2KG, qty: "-1", amount: "170",       phone: "0722 000 111",  payment: Mpesa, dwh_load_date: "2026-03-03 01:05:00+03", dwh_batch_id: pos_20260302_01 }
+          - { bronze_row_id: 6, txn_id: TX-0005, branch: MSA-01, sold_at: "2026-03-02 11:45",    sku: CO-3L, qty: "1",  amount: "890",        phone: "0722000111",    payment: Mpesa, dwh_load_date: "2026-03-03 01:05:00+03", dwh_batch_id: pos_20260302_01 }
+      - input: ref('silver_erp_branches')
+        rows:
+          - { branch_code: NBI-01 }
+          - { branch_code: MSA-01 }
+      - input: ref('silver_erp_products')
+        rows:
+          - { sku: MF-2KG }
+          - { sku: RC-5KG }
+          - { sku: MK-500 }
+          - { sku: CO-3L }
+    expect:
+      rows:
+        - { txn_id: TX-0001, branch_code: NBI-01, quantity: 2,  net_amount: 340.00,  payment_method: MPESA, sold_at: "2026-03-02 09:15:22+03", phone_hash: bbd226ec3b2d4422315737aeb04c2332a660f340a1b28ffdb9118bf2def68e3c, failed_rules: "" }
+        - { txn_id: TX-0002, branch_code: NBI-01, quantity: 1,  net_amount: 1150.00, payment_method: MPESA, sold_at: "2026-03-02 09:20:00+03", phone_hash: bbd226ec3b2d4422315737aeb04c2332a660f340a1b28ffdb9118bf2def68e3c, failed_rules: "" }
+        - { txn_id: TX-0003, branch_code: MSA-01, quantity: 3,  net_amount: 180.00,  payment_method: CASH,  sold_at: "2026-03-02 10:02:00+03", phone_hash: null, failed_rules: "" }
+        - { txn_id: TX-0004, branch_code: null,   quantity: -1, net_amount: 170.00,  payment_method: MPESA, sold_at: "2026-03-02 10:30:00+03", phone_hash: 5e06e48aea945292bb077af98dc43671035efbcb770b294a23a4f0db31004baa, failed_rules: "branch_missing,negative_qty_without_return" }
+        - { txn_id: TX-0005, branch_code: MSA-01, quantity: 1,  net_amount: 890.00,  payment_method: MPESA, sold_at: "2026-03-02 11:45:00+03", phone_hash: 5e06e48aea945292bb077af98dc43671035efbcb770b294a23a4f0db31004baa, failed_rules: "" }

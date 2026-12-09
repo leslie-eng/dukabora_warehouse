@@ -1,0 +1,5 @@
+# Runtime dependencies (tested with Python 3.12; 3.11-3.13 should work)
+boto3>=1.40,<2
+psycopg[binary]>=3.2,<4
+dbt-core>=1.11,<1.13          # unit tests need dbt >= 1.8
+dbt-postgres>=1.11,<1.12      # Floci's Redshift is a real PostgreSQL container, so the postgres adapter applies
