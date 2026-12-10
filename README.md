@@ -149,14 +149,18 @@ explain an answer back, or to defend it against the opposite view.
 **0.1** In your own words: what is the difference between a data warehouse, a data lake and a lakehouse? Which one does this lab build, and why is there still a lake in it?
 
 > **Your answer:**
->
->
+> A data warehouse is a central analytical database that intergrates data from operational sources, keeps it over long periods, and organises it so the business can query it reliably and fast.
+> A data lake is a central repository that stores large volumes of data in its native format on low-cost, scalable storage, usually cloud object storage.
+> A data lakehouse is an architecture that brings warehouse-style data management directly to data stored in open file formats on low-cost object storage.
 
 **0.2** What does emulating AWS on your laptop buy you? Name two things it can never tell you, which you would have to verify on real AWS.
 
 > **Your answer:**
->
->
+> Emulating AWS saves on cost by the fact that you don't need to pay for using their services and you don't have to deal with account and password related issues. 
+> Emulating AWS will never tell you how your app behaves under real cloud permissions, quotas, network conditions or regional quirks.
+
+**0.3** After data inspection of the pos, crm, erp and inv, I spotted some common errors that would prevent the data from being loaded and valuable information to be extracted. when you grep C1001 data/extracts/crm/customers/*/crm_2026031[45]_01.csv you notice the location of the same user has changed.
+
 
 ### Stage 1 -- Terraform foundation
 
